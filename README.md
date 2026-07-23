@@ -8,7 +8,7 @@ Interfaz moderna y minimalista con glassmorfismo tipo liquid glass para conversa
 2. Asegurate de tener un modelo instalado de preferencia `qwen3` o `qwen2.5`
 3. Abre `index.html` en tu navegador.
 4. Si tu instalacion de Ollama usa otra URL, ajusta el campo "Endpoint Ollama".
-4. Asegurate crear un base de datos llamada "Yachiq.db"
+4. Asegurate crear un base de datos llamada "Yachiq.db" en la carpeta data
 
 ## Endpoint Necesario
 
