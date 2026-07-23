@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yachiq AI</title>
+    <script src="./browser-check.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-1"></div>
+    <div class="ambient ambient-2"></div>
+    <div class="ambient ambient-3"></div>
+
+    <div class="app">
+      <aside id="sidebar" class="sidebar glass-bar" hidden>
+        <div class="sidebar-header">
+          <h2>Tus chats</h2>
+        </div>
+        <div id="chatList" class="chat-list"></div>
+      </aside>
+
+      <div class="app-content">
+      <header class="header glass-bar">
+        <div class="header-left">
+          <div class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3L4 8v8l8 5 8-5V8l-8-5z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <span class="logo-text">Yachiq AI</span>
+            <span id="connectionStatus" class="connection-status checking" title="Comprobando conexión...">
+              <span class="status-dot"></span>
+              <span class="status-text">Conectando...</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="authHeaderButton" class="auth-header-btn" type="button" hidden>
+            Crear cuenta o iniciar sesión
+          </button>
+          <span id="userBadge" class="user-badge" hidden></span>
+          <button id="newChatButton" class="icon-text-btn" type="button" title="Nueva conversación">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Nuevo chat</span>
+          </button>
+          <button id="settingsButton" class="icon-btn" type="button" aria-label="Abrir configuración">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M19.4 13a7.8 7.8 0 0 0 .1-2l2-1.5-2-3.5-2.3 1a7.9 7.9 0 0 0-1.7-1L15 3h-4l-.5 2.5a7.9 7.9 0 0 0-1.7 1l-2.3-1-2 3.5 2 1.5a7.8 7.8 0 0 0 .1 2l-2 1.5 2 3.5 2.3-1a7.9 7.9 0 0 0 1.7 1L11 21h4l.5-2.5a7.9 7.9 0 0 0 1.7-1l2.3 1 2-3.5-2-1.5z"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="chat-main">
+        <div id="welcomeScreen" class="welcome">
+          <div class="welcome-icon">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5" opacity="0.25" />
+              <path
+                d="M24 14v10l7 4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <h1>¿En qué puedo ayudarte hoy?</h1>
+          <p>Soy Yachiq AI, En que te puedo ayudar?</p>
+          <div class="suggestions">
+            <button class="suggestion-chip" type="button" data-prompt="Explícame un concepto de forma sencilla">
+              Explícame un concepto
+            </button>
+            <button class="suggestion-chip" type="button" data-prompt="Ayúdame a redactar un correo profesional">
+              Redactar un correo
+            </button>
+            <button class="suggestion-chip" type="button" data-prompt="Dame ideas creativas para un proyecto">
+              Ideas creativas
+            </button>
+            <button class="suggestion-chip" type="button" data-prompt="Resume este tema en puntos clave">
+              Resumir un tema
+            </button>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="messages" aria-live="polite" hidden></div>
+      </main>
+
+      <footer class="composer glass-bar">
+        <div class="composer-inner">
+          <div class="input-wrapper">
+            <textarea
+              id="promptInput"
+              rows="1"
+              placeholder="Envía un mensaje a Yachiq AI..."
+              aria-label="Mensaje"
+            ></textarea>
+            <button id="sendButton" class="send-btn" type="button" aria-label="Enviar mensaje" disabled>
+              <svg class="send-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M5 12l14-7-4 7 4 7-14-7z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span class="send-spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p id="composerHint" class="composer-hint">Yachiq AI puede cometer errores. Verifica la información importante.</p>
+        </div>
+      </footer>
+      </div>
+    </div>
+
+    <div id="authOverlay" class="overlay" hidden>
+      <div class="overlay-backdrop auth-backdrop"></div>
+      <div id="authDialog" class="auth-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="auth-header">
+          <div class="auth-logo">
+            <div class="logo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3L4 8v8l8 5 8-5V8l-8-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <h2 id="authTitle">Bienvenido a Yachiq AI</h2>
+              <p>Inicia sesión para guardar tus chats y acceder desde cualquier dispositivo.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="loginTab" class="auth-tab active" type="button" data-tab="login">Iniciar sesión</button>
+          <button id="registerTab" class="auth-tab" type="button" data-tab="register">Crear cuenta</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <div class="field">
+            <label for="loginUsername">Usuario</label>
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="Tu nombre de usuario" required minlength="3" />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Contraseña</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="6" />
+          </div>
+          <p id="loginError" class="auth-error" hidden></p>
+          <button class="primary-btn" type="submit">Iniciar sesión</button>
+        </form>
+
+        <form id="registerForm" class="auth-form" hidden>
+          <div class="field">
+            <label for="registerUsername">Usuario</label>
+            <input id="registerUsername" type="text" autocomplete="username" placeholder="Elige un nombre de usuario" required minlength="3" />
+          </div>
+          <div class="field">
+            <label for="registerPassword">Contraseña</label>
+            <input id="registerPassword" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required minlength="6" />
+          </div>
+          <div class="field">
+            <label for="registerPasswordConfirm">Confirmar contraseña</label>
+            <input id="registerPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repite tu contraseña" required minlength="6" />
+          </div>
+          <p id="registerError" class="auth-error" hidden></p>
+          <button class="primary-btn" type="submit">Crear cuenta</button>
+        </form>
+
+        <div class="auth-divider"><span>o</span></div>
+
+        <button id="guestButton" class="guest-btn" type="button">
+          Continuar como invitado
+        </button>
+        <p class="auth-guest-hint">Como invitado, tus chats no se guardarán.</p>
+      </div>
+    </div>
+
+    <div id="settingsOverlay" class="overlay" hidden>
+      <div class="overlay-backdrop" data-close-settings></div>
+      <dialog id="settingsDialog" class="settings-panel glass-panel" aria-labelledby="settingsTitle">
+        <div class="settings-header">
+          <h2 id="settingsTitle">Configuración</h2>
+          <button id="closeSettingsButton" class="icon-btn" type="button" aria-label="Cerrar configuración">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-x"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>          </button>
+        </div>
+
+        <div class="settings-body">
+          <div class="field">
+            <label for="endpointInput">Endpoint de Ollama</label>
+            <input id="endpointInput" type="text" value="/api/ollama" placeholder="/api/ollama" readonly />
+            <span class="field-hint">En red LAN usa el proxy del servidor (<code>/api/ollama</code>). Ollama solo corre en la máquina host.</span>
+          </div>
+
+          <div class="field">
+            <label for="modelSelect">Modelo</label>
+            <select id="modelSelect"></select>
+            <span id="modelHint" class="field-hint">Modelos detectados desde tu instancia de Ollama.</span>
+          </div>
+
+          <div class="field toggle-field">
+            <div>
+              <span class="toggle-label">Respuesta en streaming</span>
+              <span class="field-hint">Muestra la respuesta palabra por palabra.</span>
+            </div>
+            <label class="switch">
+              <input id="streamToggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-divider"></div>
+
+          <div id="accountSection" class="field" hidden>
+            <span class="toggle-label">Cuenta</span>
+            <p id="accountInfo" class="field-hint"></p>
+            <button id="logoutButton" class="secondary-btn" type="button">Cerrar sesión</button>
+          </div>
+
+          <div class="settings-divider" id="accountDivider" hidden></div>
+
+          <button id="clearButton" class="danger-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7h16M9 7V5h6v2M10 11v6M14 11v6M6 7l1 14h10l1-14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Borrar historial del chat
+          </button>
+        </div>
+
+        <div class="settings-footer">
+          <button id="saveSettingsButton" class="primary-btn" type="button">Guardar cambios</button>
+        </div>
+      </dialog>
+    </div>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
