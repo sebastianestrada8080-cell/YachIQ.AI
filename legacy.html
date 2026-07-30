@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yachiq AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Tahoma, Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #e8e8e8 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC") repeat;
+    }
+    a { color: #2563ab; }
+    button, input, select, textarea {
+      font-family: Tahoma, Arial, Helvetica, sans-serif;
+      font-size: 13px;
+    }
+    .topbar {
+      background: #4a7ebb;
+      background: linear-gradient(to bottom, #6b9fd4 0%, #4a7ebb 50%, #356699 100%);
+      border-bottom: 1px solid #2d5580;
+      color: #fff;
+      padding: 10px 14px;
+      overflow: hidden;
+      text-shadow: 0 1px 1px #234567;
+    }
+    .topbar h1 {
+      float: left;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 28px;
+    }
+    .topbar-actions {
+      float: right;
+    }
+    .topbar-actions button,
+    .topbar-actions .user-label {
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .user-label {
+      display: inline-block;
+      background: #eef4fb;
+      color: #234567;
+      border: 1px solid #b8cfe8;
+      border-radius: 4px;
+      padding: 4px 8px;
+      text-shadow: none;
+    }
+    .btn {
+      background: #f0f0f0;
+      background: linear-gradient(to bottom, #fff 0%, #e8e8e8 100%);
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      color: #333;
+      cursor: pointer;
+      padding: 5px 12px;
+      text-shadow: 0 1px 0 #fff;
+    }
+    .btn:hover { background: #fff; border-color: #888; }
+    .btn:disabled { color: #999; cursor: default; opacity: 0.7; }
+    .btn-primary {
+      background: #5c9ce6;
+      background: linear-gradient(to bottom, #7eb3ef 0%, #4a7ebb 100%);
+      border-color: #356699;
+      color: #fff;
+      font-weight: bold;
+      text-shadow: 0 1px 1px #234567;
+    }
+    .btn-primary:hover { background: #6ba8ea; }
+    .layout { overflow: hidden; }
+    .sidebar {
+      float: left;
+      width: 200px;
+      background: #f5f5f5;
+      border-right: 1px solid #ccc;
+      min-height: 480px;
+    }
+    .sidebar h2 {
+      background: #ddd;
+      background: linear-gradient(to bottom, #eee 0%, #ddd 100%);
+      border-bottom: 1px solid #bbb;
+      font-size: 12px;
+      padding: 8px 10px;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .chat-list { list-style: none; padding: 6px; }
+    .chat-list li { margin-bottom: 4px; }
+    .chat-list button {
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      background: #fff;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-list button:hover { background: #eef4fb; border-color: #8fb3da; }
+    .chat-list button.active {
+      background: #dceaf8;
+      border-color: #4a7ebb;
+      font-weight: bold;
+    }
+    .chat-list .empty {
+      color: #777;
+      font-size: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .main {
+      margin-left: 0;
+      overflow: hidden;
+    }
+    .main.with-sidebar { margin-left: 200px; }
+    .statusbar {
+      background: #ffffcc;
+      border-bottom: 1px solid #e6e6a0;
+      color: #666;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .statusbar.ok { background: #e8f5e8; border-color: #b8ddb8; color: #2d662d; }
+    .statusbar.err { background: #fde8e8; border-color: #e8b8b8; color: #8b2222; }
+    .notice {
+      display: none;
+      background: #333;
+      color: #fff;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .chat-area {
+      background: #fff;
+      border: 1px solid #ccc;
+      margin: 10px;
+      min-height: 320px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    .welcome {
+      color: #666;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .welcome h2 { color: #4a7ebb; font-size: 20px; margin-bottom: 8px; }
+    .msg { margin-bottom: 12px; overflow: hidden; }
+    .msg-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #4a7ebb;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+    .msg.user .msg-label { color: #555; }
+    .msg-body {
+      background: #f7f7f7;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 8px 10px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user .msg-body { background: #eef4fb; border-color: #c5d9ef; }
+    .msg.system .msg-body {
+      background: #fff8dc;
+      border-color: #e6d89a;
+      color: #7a6520;
+      text-align: center;
+    }
+    .msg.loading .msg-body { color: #666; font-style: italic; }
+    .composer {
+      background: #f0f0f0;
+      border-top: 1px solid #ccc;
+      margin: 0 10px 10px;
+      padding: 10px;
+    }
+    .composer table { width: 100%; border-collapse: collapse; }
+    .composer textarea {
+      width: 100%;
+      height: 56px;
+      border: 1px solid #aaa;
+      border-radius: 3px;
+      padding: 6px;
+      resize: vertical;
+    }
+    .composer-hint {
+      color: #777;
+      font-size: 11px;
+      margin-top: 6px;
+      text-align: center;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #000;
+      opacity: 0.45;
+      filter: alpha(opacity=45);
+      z-index: 100;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 380px;
+      margin-left: -190px;
+      margin-top: -180px;
+      background: #fff;
+      border: 1px solid #888;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      z-index: 101;
+      padding: 0;
+    }
+    .modal-wide { width: 420px; margin-left: -210px; margin-top: -200px; }
+    .modal-head {
+      background: #4a7ebb;
+      background: linear-gradient(to bottom, #6b9fd4 0%, #4a7ebb 100%);
+      border-bottom: 1px solid #356699;
+      border-radius: 6px 6px 0 0;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 10px 14px;
+      text-shadow: 0 1px 1px #234567;
+    }
+    .modal-body { padding: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-weight: bold; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid #aaa;
+      border-radius: 3px;
+      padding: 6px;
+    }
+    .field .hint { color: #777; font-size: 11px; margin-top: 3px; }
+    .error-box {
+      display: none;
+      background: #fde8e8;
+      border: 1px solid #e8a0a0;
+      border-radius: 3px;
+      color: #8b2222;
+      margin-bottom: 10px;
+      padding: 8px;
+    }
+    .tabs { overflow: hidden; margin-bottom: 12px; }
+    .tabs button {
+      float: left;
+      width: 50%;
+      border: 1px solid #aaa;
+      border-bottom: none;
+      background: #e8e8e8;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .tabs button.active {
+      background: #fff;
+      font-weight: bold;
+      color: #4a7ebb;
+    }
+    .modal-foot {
+      background: #f0f0f0;
+      border-top: 1px solid #ccc;
+      border-radius: 0 0 6px 6px;
+      padding: 10px 14px;
+      text-align: right;
+    }
+    .modal-foot .btn { margin-left: 6px; }
+    .divider {
+      border-top: 1px solid #ccc;
+      color: #999;
+      font-size: 11px;
+      margin: 12px 0;
+      text-align: center;
+    }
+    .clear { clear: both; }
+    .legacy-note {
+      background: #ffffcc;
+      border-bottom: 1px solid #e6e6a0;
+      color: #666;
+      font-size: 11px;
+      padding: 4px 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="legacy-note">Estas en Modo Legacy, Para disfrutar las nuevas funciones actualiza el navegador a la ultima version</div>
+
+  <div class="topbar">
+    <h1>Yachiq AI</h1>
+    <div class="topbar-actions">
+      <span id="userLabel" class="user-label" style="display:none;"></span>
+      <button type="button" class="btn" id="authBtn">Iniciar sesión</button>
+      <button type="button" class="btn" id="newChatBtn">Nuevo chat</button>
+      <button type="button" class="btn" id="settingsBtn">Configuración</button>
+    </div>
+    <div class="clear"></div>
+  </div>
+
+  <div class="layout">
+    <div id="sidebar" class="sidebar" style="display:none;">
+      <h2>Mis chats</h2>
+      <ul id="chatList" class="chat-list"></ul>
+    </div>
+    <div id="main" class="main">
+      <div id="statusBar" class="statusbar">Comprobando conexión...</div>
+      <div id="notice" class="notice"></div>
+      <div id="chatArea" class="chat-area">
+        <div id="welcome" class="welcome">
+          <h2>¿En qué puedo ayudarte?</h2>
+          <p>Asistente local impulsado por Ollama.</p>
+        </div>
+      </div>
+      <div class="composer">
+        <table><tr>
+          <td><textarea id="promptInput" placeholder="Escribe tu mensaje..."></textarea></td>
+          <td style="width:80px; vertical-align:bottom; padding-left:8px;">
+            <button type="button" class="btn btn-primary" id="sendBtn" disabled style="width:100%; padding:8px;">Enviar</button>
+          </td>
+        </tr></table>
+        <p id="composerHint" class="composer-hint">Yachiq AI puede cometer errores.</p>
+      </div>
+    </div>
+    <div class="clear"></div>
+  </div>
+
+  <!-- Auth -->
+  <div id="authBg" class="modal-bg"></div>
+  <div id="authModal" class="modal">
+    <div class="modal-head">Bienvenido a Yachiq AI</div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button type="button" id="loginTab" class="active">Iniciar sesión</button>
+        <button type="button" id="registerTab">Crear cuenta</button>
+      </div>
+      <form id="loginForm">
+        <div id="loginError" class="error-box"></div>
+        <div class="field"><label>Usuario</label><input type="text" id="loginUser" required minlength="3"></div>
+        <div class="field"><label>Contraseña</label><input type="password" id="loginPass" required minlength="6"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:8px;">Iniciar sesión</button>
+      </form>
+      <form id="registerForm" style="display:none;">
+        <div id="registerError" class="error-box"></div>
+        <div class="field"><label>Usuario</label><input type="text" id="regUser" required minlength="3"></div>
+        <div class="field"><label>Contraseña</label><input type="password" id="regPass" required minlength="6"></div>
+        <div class="field"><label>Confirmar</label><input type="password" id="regPass2" required minlength="6"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:8px;">Crear cuenta</button>
+      </form>
+      <div class="divider">— o —</div>
+      <button type="button" class="btn" id="guestBtn" style="width:100%; padding:8px;">Continuar como invitado</button>
+      <p class="hint" style="text-align:center; margin-top:8px;">Como invitado, tus chats no se guardan.</p>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settingsBg" class="modal-bg"></div>
+  <div id="settingsModal" class="modal modal-wide">
+    <div class="modal-head">Configuración</div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Endpoint de Ollama</label>
+        <input type="text" id="endpointInput" readonly>
+        <p class="hint">Proxy del servidor en red LAN.</p>
+      </div>
+      <div class="field">
+        <label>Modelo</label>
+        <select id="modelSelect"></select>
+        <p class="hint" id="modelHint">Modelos detectados desde Ollama.</p>
+      </div>
+      <div id="accountBlock" style="display:none;">
+        <div class="divider"></div>
+        <p id="accountInfo" class="hint"></p>
+        <button type="button" class="btn" id="logoutBtn" style="width:100%; margin-bottom:8px;">Cerrar sesión</button>
+      </div>
+      <div class="divider"></div>
+      <button type="button" class="btn" id="clearBtn" style="width:100%; color:#8b2222;">Borrar historial del chat</button>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="closeSettingsBtn">Cerrar</button>
+      <button type="button" class="btn btn-primary" id="saveSettingsBtn">Guardar</button>
+    </div>
+  </div>
+
+<script>
+(function() {
+  var STORAGE_KEY = "yachiq-ai-settings";
+  var AUTH_TOKEN_KEY = "yachiq-auth-token";
+  var AUTH_MODE_KEY = "yachiq-auth-mode";
+  var SYSTEM_PROMPT = "Eres Yachiq AI, un asistente inteligente, amable y claro. Respondes en español de forma concisa y util.";
+
+  var conversation = [];
+  var loading = false;
+  var connected = false;
+  var currentUser = null;
+  var authMode = null;
+  var currentChatId = null;
+  var savedChats = [];
+  var authRequired = false;
+  var typingEl = null;
+
+  var chatArea = document.getElementById("chatArea");
+  var welcome = document.getElementById("welcome");
+  var promptInput = document.getElementById("promptInput");
+  var sendBtn = document.getElementById("sendBtn");
+  var statusBar = document.getElementById("statusBar");
+  var notice = document.getElementById("notice");
+  var sidebar = document.getElementById("sidebar");
+  var main = document.getElementById("main");
+  var chatList = document.getElementById("chatList");
+  var modelSelect = document.getElementById("modelSelect");
+  var endpointInput = document.getElementById("endpointInput");
+
+  function getDefaultEndpoint() {
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      return "/api/ollama";
+    }
+    return "http://127.0.0.1:11434";
+  }
+
+  function loadSettings() {
+    var settings = { endpoint: getDefaultEndpoint(), model: "", stream: false };
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      for (var k in saved) {
+        if (saved.hasOwnProperty(k)) settings[k] = saved[k];
+      }
+    } catch (e) {}
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      settings.endpoint = "/api/ollama";
+    }
+    settings.stream = false;
+    return settings;
+  }
+
+  function saveSettings() {
+    var settings = {
+      endpoint: endpointInput.value,
+      model: modelSelect.value,
+      stream: false
+    };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) {}
+    return settings;
+  }
+
+  function getAuthToken() {
+    try { return localStorage.getItem(AUTH_TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function setAuthSession(token, user) {
+    try {
+      localStorage.setItem(AUTH_TOKEN_KEY, token);
+      localStorage.setItem(AUTH_MODE_KEY, "user");
+    } catch (e) {}
+    currentUser = user;
+    authMode = "user";
+  }
+
+  function setGuestMode() {
+    try {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.setItem(AUTH_MODE_KEY, "guest");
+    } catch (e) {}
+    currentUser = null;
+    authMode = "guest";
+  }
+
+  function clearAuthSession() {
+    try {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.removeItem(AUTH_MODE_KEY);
+    } catch (e) {}
+    currentUser = null;
+    authMode = null;
+  }
+
+  function isLoggedIn() {
+    return authMode === "user" && currentUser && getAuthToken();
+  }
+
+  function buildApiUrl(path) {
+    var endpoint = loadSettings().endpoint.replace(/\/+$/, "");
+    var cleanPath = path.charAt(0) === "/" ? path : "/" + path;
+    if (endpoint.charAt(0) === "/") {
+      cleanPath = cleanPath.replace(/^\/api/, "");
+    }
+    return endpoint + cleanPath;
+  }
+
+  function xhr(method, url, data, callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, url, true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    var token = getAuthToken();
+    if (token) xhr.setRequestHeader("Authorization", "Bearer " + token);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      var body = {};
+      try { body = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+      if (xhr.status >= 200 && xhr.status < 300) {
+        callback(null, body);
+      } else {
+        callback(new Error(body.error || ("Error " + xhr.status)));
+      }
+    };
+    xhr.send(data ? JSON.stringify(data) : null);
+  }
+
+  function apiRequest(path, method, data, callback) {
+    xhr(method || "GET", path, data, callback);
+  }
+
+  function showNotice(msg) {
+    notice.style.display = "block";
+    notice.innerHTML = msg;
+    setTimeout(function() { notice.style.display = "none"; }, 2500);
+  }
+
+  function setStatus(text, type) {
+    statusBar.innerHTML = text;
+    statusBar.className = "statusbar" + (type ? " " + type : "");
+  }
+
+  function updateSendBtn() {
+    sendBtn.disabled = loading || !connected || !promptInput.value.replace(/^\s+|\s+$/g, "");
+  }
+
+  function updateWelcome() {
+    var has = conversation.length > 0 || typingEl;
+    welcome.style.display = has ? "none" : "block";
+  }
+
+  function addMessage(role, content) {
+    var wrap = document.createElement("div");
+    wrap.className = "msg " + role;
+    var label = document.createElement("div");
+    label.className = "msg-label";
+    label.appendChild(document.createTextNode(role === "user" ? "Tú" : role === "assistant" ? "Yachiq AI" : "Sistema"));
+    var body = document.createElement("div");
+    body.className = "msg-body";
+    body.appendChild(document.createTextNode(content || ""));
+    wrap.appendChild(label);
+    wrap.appendChild(body);
+    chatArea.appendChild(wrap);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    updateWelcome();
+    return body;
+  }
+
+  function showTyping() {
+    removeTyping();
+    var wrap = document.createElement("div");
+    wrap.className = "msg assistant loading";
+    wrap.id = "typingRow";
+    var label = document.createElement("div");
+    label.className = "msg-label";
+    label.appendChild(document.createTextNode("Yachiq AI"));
+    var body = document.createElement("div");
+    body.className = "msg-body";
+    body.appendChild(document.createTextNode("Pensando..."));
+    wrap.appendChild(label);
+    wrap.appendChild(body);
+    chatArea.appendChild(wrap);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    typingEl = wrap;
+    updateWelcome();
+  }
+
+  function removeTyping() {
+    if (typingEl && typingEl.parentNode) {
+      typingEl.parentNode.removeChild(typingEl);
+    }
+    typingEl = null;
+    updateWelcome();
+  }
+
+  function resetChat() {
+    conversation = [];
+    currentChatId = null;
+    while (chatArea.children.length > 1) {
+      chatArea.removeChild(chatArea.lastChild);
+    }
+    removeTyping();
+    loading = false;
+    updateSendBtn();
+    updateWelcome();
+    renderChatList();
+  }
+
+  function renderChatList() {
+    chatList.innerHTML = "";
+    if (!savedChats.length) {
+      var li = document.createElement("li");
+      li.className = "empty";
+      li.appendChild(document.createTextNode("Sin chats guardados."));
+      chatList.appendChild(li);
+      return;
+    }
+    for (var i = 0; i < savedChats.length; i++) {
+      (function(chat) {
+        var li = document.createElement("li");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.appendChild(document.createTextNode(chat.title));
+        if (chat.id === currentChatId) btn.className = "active";
+        btn.onclick = function() { loadChat(chat.id); };
+        li.appendChild(btn);
+        chatList.appendChild(li);
+      })(savedChats[i]);
+    }
+  }
+
+  function renderConversation(messages) {
+    resetChat();
+    for (var i = 0; i < messages.length; i++) {
+      var m = messages[i];
+      if (m.role === "user" || m.role === "assistant") {
+        conversation.push({ role: m.role, content: m.content });
+        addMessage(m.role, m.content);
+      }
+    }
+  }
+
+  function fetchChats(callback) {
+    if (!isLoggedIn()) { if (callback) callback(); return; }
+    apiRequest("/api/chats", "GET", null, function(err, data) {
+      if (!err) savedChats = data.chats || [];
+      renderChatList();
+      if (callback) callback(err);
+    });
+  }
+
+  function loadChat(chatId) {
+    if (!isLoggedIn()) return;
+    apiRequest("/api/chats/" + chatId, "GET", null, function(err, data) {
+      if (err) { showNotice(err.message); return; }
+      currentChatId = data.chat.id;
+      renderConversation(data.chat.messages || []);
+      renderChatList();
+    });
+  }
+
+  function makeTitle(text) {
+    var clean = text.replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ");
+    return clean.length > 42 ? clean.substring(0, 42) + "..." : (clean || "Nueva conversacion");
+  }
+
+  function persistChat(callback) {
+    if (!isLoggedIn() || !conversation.length) { if (callback) callback(); return; }
+    var payload = {
+      title: makeTitle(conversation[0] ? conversation[0].content : ""),
+      messages: conversation
+    };
+    if (!currentChatId) {
+      apiRequest("/api/chats", "POST", payload, function(err, data) {
+        if (!err) currentChatId = data.chat.id;
+        fetchChats(callback);
+      });
+    } else {
+      apiRequest("/api/chats/" + currentChatId, "PUT", payload, function(err) {
+        fetchChats(callback);
+      });
+    }
+  }
+
+  function populateModels(models) {
+    modelSelect.innerHTML = "";
+    if (!models.length) {
+      var opt = document.createElement("option");
+      opt.value = "";
+      opt.appendChild(document.createTextNode("Sin modelos"));
+      modelSelect.appendChild(opt);
+      modelSelect.disabled = true;
+      document.getElementById("modelHint").innerHTML = "Verifica que Ollama este en ejecucion.";
+      return;
+    }
+    modelSelect.disabled = false;
+    for (var i = 0; i < models.length; i++) {
+      var o = document.createElement("option");
+      o.value = models[i];
+      o.appendChild(document.createTextNode(models[i]));
+      modelSelect.appendChild(o);
+    }
+    var s = loadSettings();
+    if (s.model) modelSelect.value = s.model;
+    else modelSelect.selectedIndex = 0;
+    document.getElementById("modelHint").innerHTML = models.length + " modelo(s) detectado(s).";
+  }
+
+  function checkConnection(silent, callback) {
+    setStatus("Comprobando conexion...", "");
+    xhr("GET", buildApiUrl("/api/tags"), null, function(err, data) {
+      if (err) {
+        connected = false;
+        populateModels([]);
+        setStatus("Sin conexion: " + err.message, "err");
+        updateSendBtn();
+        if (callback) callback(false);
+        return;
+      }
+      var models = [];
+      if (data.models) {
+        for (var i = 0; i < data.models.length; i++) {
+          if (data.models[i].name) models.push(data.models[i].name);
+        }
+      }
+      populateModels(models);
+      connected = models.length > 0;
+      var model = modelSelect.value || "sin modelo";
+      setStatus(connected ? ("Conectado - " + model) : "Sin modelos disponibles", connected ? "ok" : "err");
+      updateSendBtn();
+      if (!silent && connected) showNotice("Conectado a Ollama");
+      if (callback) callback(connected);
+    });
+  }
+
+  function fetchReply(callback) {
+    var settings = loadSettings();
+    var model = settings.model || modelSelect.value;
+    if (!model) { callback(new Error("Selecciona un modelo.")); return; }
+
+    var messages = [{ role: "system", content: SYSTEM_PROMPT }];
+    for (var i = 0; i < conversation.length; i++) messages.push(conversation[i]);
+
+    xhr("POST", buildApiUrl("/api/chat"), {
+      model: model,
+      messages: messages,
+      stream: false
+    }, function(err, data) {
+      if (err) { callback(err); return; }
+      if (data.error) { callback(new Error(data.error)); return; }
+      var content = (data.message && data.message.content) ? data.message.content.replace(/^\s+|\s+$/g, "") : "";
+      callback(null, content || "(Sin contenido)");
+    });
+  }
+
+  function handleSend() {
+    if (loading || !connected) return;
+    var text = promptInput.value.replace(/^\s+|\s+$/g, "");
+    if (!text) return;
+
+    conversation.push({ role: "user", content: text });
+    addMessage("user", text);
+    promptInput.value = "";
+    updateSendBtn();
+    loading = true;
+    promptInput.disabled = true;
+    sendBtn.disabled = true;
+    showTyping();
+
+    fetchReply(function(err, reply) {
+      removeTyping();
+      loading = false;
+      promptInput.disabled = false;
+
+      if (err) {
+        conversation.pop();
+        var msgs = chatArea.getElementsByClassName("msg");
+        if (msgs.length) {
+          var last = msgs[msgs.length - 1];
+          if (last.className.indexOf("user") !== -1) chatArea.removeChild(last);
+        }
+        addMessage("system", "Error: " + err.message);
+        setStatus("Error de conexion", "err");
+        connected = false;
+        updateSendBtn();
+        return;
+      }
+
+      conversation.push({ role: "assistant", content: reply });
+      addMessage("assistant", reply);
+      updateSendBtn();
+
+      if (isLoggedIn()) {
+        persistChat(function(saveErr) {
+          if (saveErr) showNotice("No se pudo guardar el chat");
+        });
+      }
+    });
+  }
+
+  function updateAuthUI() {
+    var loggedIn = isLoggedIn();
+    document.getElementById("authBtn").style.display = loggedIn ? "none" : "inline-block";
+    document.getElementById("userLabel").style.display = loggedIn ? "inline-block" : "none";
+    sidebar.style.display = loggedIn ? "block" : "none";
+    main.className = loggedIn ? "main with-sidebar" : "main";
+    document.getElementById("accountBlock").style.display = loggedIn ? "block" : "none";
+
+    if (loggedIn) {
+      document.getElementById("userLabel").innerHTML = currentUser.username;
+      document.getElementById("accountInfo").innerHTML = "Sesion: " + currentUser.username;
+      document.getElementById("composerHint").innerHTML = "Tus chats se guardan en tu cuenta.";
+    } else if (authMode === "guest") {
+      document.getElementById("composerHint").innerHTML = "Modo invitado: los chats no se guardan.";
+    }
+  }
+
+  function openAuth() {
+    document.getElementById("authBg").style.display = "block";
+    document.getElementById("authModal").style.display = "block";
+  }
+
+  function closeAuth() {
+    if (authRequired && !authMode) return;
+    document.getElementById("authBg").style.display = "none";
+    document.getElementById("authModal").style.display = "none";
+  }
+
+  function switchTab(tab) {
+    var login = tab === "login";
+    document.getElementById("loginTab").className = login ? "active" : "";
+    document.getElementById("registerTab").className = login ? "" : "active";
+    document.getElementById("loginForm").style.display = login ? "block" : "none";
+    document.getElementById("registerForm").style.display = login ? "none" : "block";
+    document.getElementById("loginError").style.display = "none";
+    document.getElementById("registerError").style.display = "none";
+  }
+
+  function showError(el, msg) {
+    el.innerHTML = msg;
+    el.style.display = "block";
+  }
+
+  function openSettings() {
+    var s = loadSettings();
+    endpointInput.value = s.endpoint;
+    document.getElementById("settingsBg").style.display = "block";
+    document.getElementById("settingsModal").style.display = "block";
+  }
+
+  function closeSettings() {
+    document.getElementById("settingsBg").style.display = "none";
+    document.getElementById("settingsModal").style.display = "none";
+  }
+
+  function restoreSession(callback) {
+    var token = getAuthToken();
+    var mode = "";
+    try { mode = localStorage.getItem(AUTH_MODE_KEY) || ""; } catch (e) {}
+
+    if (token && mode === "user") {
+      apiRequest("/api/auth/me", "GET", null, function(err, data) {
+        if (!err) {
+          setAuthSession(token, data.user);
+          fetchChats(function() { if (callback) callback(true); });
+        } else {
+          clearAuthSession();
+          if (callback) callback(false);
+        }
+      });
+      return;
+    }
+    if (mode === "guest") {
+      setGuestMode();
+      if (callback) callback(true);
+      return;
+    }
+    if (callback) callback(false);
+  }
+
+  // Events
+  sendBtn.onclick = handleSend;
+  document.getElementById("newChatBtn").onclick = resetChat;
+  document.getElementById("settingsBtn").onclick = openSettings;
+  document.getElementById("closeSettingsBtn").onclick = closeSettings;
+  document.getElementById("settingsBg").onclick = closeSettings;
+  document.getElementById("authBtn").onclick = openAuth;
+  document.getElementById("loginTab").onclick = function() { switchTab("login"); };
+  document.getElementById("registerTab").onclick = function() { switchTab("register"); };
+
+  document.getElementById("loginForm").onsubmit = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    document.getElementById("loginError").style.display = "none";
+    apiRequest("/api/auth/login", "POST", {
+      username: document.getElementById("loginUser").value.replace(/^\s+|\s+$/g, ""),
+      password: document.getElementById("loginPass").value
+    }, function(err, data) {
+      if (err) { showError(document.getElementById("loginError"), err.message); return; }
+      setAuthSession(data.token, data.user);
+      closeAuth();
+      updateAuthUI();
+      fetchChats();
+      showNotice("Bienvenido, " + data.user.username);
+    });
+    return false;
+  };
+
+  document.getElementById("registerForm").onsubmit = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var pass = document.getElementById("regPass").value;
+    var pass2 = document.getElementById("regPass2").value;
+    if (pass !== pass2) {
+      showError(document.getElementById("registerError"), "Las contrasenas no coinciden.");
+      return false;
+    }
+    document.getElementById("registerError").style.display = "none";
+    apiRequest("/api/auth/register", "POST", {
+      username: document.getElementById("regUser").value.replace(/^\s+|\s+$/g, ""),
+      password: pass
+    }, function(err, data) {
+      if (err) { showError(document.getElementById("registerError"), err.message); return; }
+      setAuthSession(data.token, data.user);
+      closeAuth();
+      updateAuthUI();
+      fetchChats();
+      showNotice("Cuenta creada.");
+    });
+    return false;
+  };
+
+  document.getElementById("guestBtn").onclick = function() {
+    resetChat();
+    setGuestMode();
+    closeAuth();
+    updateAuthUI();
+    showNotice("Modo invitado activado");
+  };
+
+  document.getElementById("logoutBtn").onclick = function() {
+    apiRequest("/api/auth/logout", "POST", null, function() {
+      clearAuthSession();
+      resetChat();
+      closeSettings();
+      updateAuthUI();
+      authRequired = true;
+      openAuth();
+      showNotice("Sesion cerrada");
+    });
+  };
+
+  document.getElementById("saveSettingsBtn").onclick = function() {
+    saveSettings();
+    closeSettings();
+    checkConnection(false);
+  };
+
+  document.getElementById("clearBtn").onclick = function() {
+    if (isLoggedIn()) {
+      apiRequest("/api/chats", "DELETE", null, function(err) {
+        if (err) { showNotice(err.message); return; }
+        savedChats = [];
+        resetChat();
+        closeSettings();
+        showNotice("Historial borrado");
+      });
+    } else {
+      resetChat();
+      closeSettings();
+      showNotice("Historial borrado");
+    }
+  };
+
+  promptInput.onkeyup = function(e) {
+    updateSendBtn();
+    if (e && e.keyCode === 13 && !e.shiftKey) handleSend();
+  };
+
+  // Init
+  endpointInput.value = getDefaultEndpoint();
+  updateSendBtn();
+  restoreSession(function(restored) {
+    updateAuthUI();
+    if (!restored) {
+      authRequired = true;
+      openAuth();
+    }
+    checkConnection(true);
+  });
+})();
+</script>
+</body>
+</html>
